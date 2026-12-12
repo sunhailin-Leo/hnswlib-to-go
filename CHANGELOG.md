@@ -37,6 +37,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `TestHNSW_SearchBatchKNN_IdentityMapping`
 
 ### Fixed
+- Preserve per-query nil results when batch search has no native index, and
+  return without dividing by zero for an empty query batch.
+- Include the pinned hnswlib v0.9.0 headers and license in Go module archives.
 - `UpdateBatchPoints`: fixed **two** copy-paste typos in the goroutine-splitting
   logic (both introduced when this function was originally cloned from
   `AddBatchPoints`):

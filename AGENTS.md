@@ -5,7 +5,7 @@ This file defines the development workflow, conventions, and quality gates for *
 ## Project Overview
 
 - **Language**: Go (CGO bindings to C++)
-- **Upstream dependency**: [nmslib/hnswlib](https://github.com/nmslib/hnswlib) — managed as a git submodule at `third_party/hnswlib`, pinned to a specific release tag (currently `v0.9.0`)
+- **Upstream dependency**: [nmslib/hnswlib](https://github.com/nmslib/hnswlib) — vendored headers and license at `third_party/hnswlib`, pinned to a specific release tag (currently `v0.9.0`)
 - **Build system**: Makefile + CGO
 - **CI**: GitHub Actions (Linux, macOS, Windows × Go 1.21–1.26)
 
@@ -13,7 +13,7 @@ This file defines the development workflow, conventions, and quality gates for *
 
 ```
 .
-├── third_party/hnswlib/    # git submodule → nmslib/hnswlib (pinned tag)
+├── third_party/hnswlib/    # vendored nmslib/hnswlib (pinned tag)
 │   └── hnswlib/            # upstream C++ headers
 ├── hnsw_wrapper.h          # C bridge header
 ├── hnsw_wrapper.cc         # C bridge implementation
@@ -162,25 +162,13 @@ is stable.
 4. Create a git tag following [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`.
 5. Push tag to trigger CI validation on all platforms.
 
-## Upstream Submodule Management
+## Vendored Upstream Headers
 
-The hnswlib C++ library is managed as a git submodule:
+To update the pinned dependency, use the release and provenance instructions in
+[`third_party/hnswlib/README.md`](third_party/hnswlib/README.md). Do not edit the upstream headers by hand.
 
-```bash
-# Update submodule to a new release tag
-cd third_party/hnswlib
-git fetch --tags
-git checkout <new-tag>
-cd ../..
-git add third_party/hnswlib
-git commit -m "chore: update hnswlib submodule to <new-tag>"
-```
-
-**Important**: After updating the submodule, always:
-1. Verify API compatibility by reviewing header diffs.
-2. Run the full test suite (`make test`).
-3. Run fuzz tests.
-4. Run benchmarks to detect performance changes.
+After an update, review header API compatibility, run tests, fuzzing and
+benchmarks, and verify the downloaded Go module contains the headers and builds.
 
 ## Cross-Platform Notes
 

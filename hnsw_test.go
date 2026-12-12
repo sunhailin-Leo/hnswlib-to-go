@@ -179,6 +179,41 @@ func TestHNSW_SearchBatchKNN(t *testing.T) {
 	}
 }
 
+func TestHNSW_SearchBatchKNN_UnavailableIndex(t *testing.T) {
+	vectors := [][]float32{{1, 0}, {0, 1}}
+	assertEmptyQueries := func(t *testing.T, h *HNSW) {
+		t.Helper()
+		labels, distances := h.SearchBatchKNN(vectors, 1, 2)
+		if len(labels) != len(vectors) || len(distances) != len(vectors) {
+			t.Fatalf("expected one result slot per query, got %d labels and %d distances", len(labels), len(distances))
+		}
+		for i := range vectors {
+			if labels[i] != nil || distances[i] != nil {
+				t.Fatalf("expected nil results for query %d, got %v and %v", i, labels[i], distances[i])
+			}
+		}
+	}
+	t.Run("zero value", func(t *testing.T) {
+		assertEmptyQueries(t, &HNSW{})
+	})
+	for _, spaceType := range []string{SpaceL2, SpaceIP, SpaceCosine} {
+		t.Run(spaceType, func(t *testing.T) {
+			h := New(2, 16, 200, 42, 10, spaceType)
+			h.Free()
+			assertEmptyQueries(t, h)
+		})
+	}
+}
+
+func TestHNSW_SearchBatchKNN_EmptyQueries(t *testing.T) {
+	h := New(2, 16, 200, 42, 10, SpaceL2)
+	defer h.Free()
+	labels, distances := h.SearchBatchKNN(nil, 1, 2)
+	if len(labels) != 0 || len(distances) != 0 {
+		t.Fatalf("expected empty result sets, got %v and %v", labels, distances)
+	}
+}
+
 // TestHNSW_SaveLoad tests saving and loading the index
 func TestHNSW_SaveLoad(t *testing.T) {
 	spaceTypes := []string{SpaceL2, SpaceIP, SpaceCosine}

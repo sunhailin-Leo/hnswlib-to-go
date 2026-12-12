@@ -215,15 +215,18 @@ func (h *HNSW) SearchKNN(vector []float32, N int) ([]uint32, []float32) {
 // SearchBatchKNN searches for the N nearest neighbors of multiple vectors concurrently.
 func (h *HNSW) SearchBatchKNN(vectors [][]float32, N, coroutines int) ([][]uint32, [][]float32) {
 	totalVectors := len(vectors)
+	labelList := make([][]uint32, totalVectors)
+	distList := make([][]float32, totalVectors)
+	if totalVectors == 0 || h.index == nil {
+		return labelList, distList
+	}
+
 	if coroutines < 1 {
 		coroutines = 1
 	}
 	if coroutines > totalVectors {
 		coroutines = totalVectors
 	}
-
-	labelList := make([][]uint32, totalVectors)
-	distList := make([][]float32, totalVectors)
 
 	batchSize := totalVectors / coroutines
 	var wg sync.WaitGroup

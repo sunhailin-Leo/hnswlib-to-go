@@ -5,7 +5,7 @@
 
 Go bindings for [hnswlib](https://github.com/nmslib/hnswlib) — a fast approximate nearest neighbor search library based on [Hierarchical Navigable Small World graphs](https://arxiv.org/abs/1603.09320).
 
-**hnswlib compatibility: synced with [hnswlib v0.9.0](https://github.com/nmslib/hnswlib/releases/tag/v0.9.0) via git submodule.**
+**hnswlib compatibility: synced with [hnswlib v0.9.0](https://github.com/nmslib/hnswlib/releases/tag/v0.9.0) via vendored headers.**
 
 ## Requirements
 
@@ -15,21 +15,23 @@ Go bindings for [hnswlib](https://github.com/nmslib/hnswlib) — a fast approxim
 
 ## Installation
 
-```bash
-go get github.com/sunhailin-Leo/hnswlib-to-go
-```
-
-Before building your Go program, the C++ static library must be compiled:
+The Go module includes the pinned C++ headers. Build the native library in a
+writable copy (Go's module cache is normally read-only), then point your Go
+module at that build:
 
 ```bash
-cd $GOPATH/pkg/mod/github.com/sunhailin-Leo/hnswlib-to-go@<version>
-make build
+go get github.com/sunhailin-Leo/hnswlib-to-go@<version>
+mkdir -p third_party/hnswlib-to-go
+cp -R "$(go list -m -f '{{.Dir}}' github.com/sunhailin-Leo/hnswlib-to-go)/." third_party/hnswlib-to-go/
+chmod -R u+w third_party/hnswlib-to-go
+make -C third_party/hnswlib-to-go build
+go mod edit -replace=github.com/sunhailin-Leo/hnswlib-to-go=./third_party/hnswlib-to-go
 ```
 
 Or clone and build from source:
 
 ```bash
-git clone --recurse-submodules https://github.com/sunhailin-Leo/hnswlib-to-go.git
+git clone https://github.com/sunhailin-Leo/hnswlib-to-go.git
 cd hnswlib-to-go
 make build
 ```

@@ -4,7 +4,7 @@
 
 ## Quick Context
 
-This is a Go + CGO project providing bindings to the [hnswlib](https://github.com/nmslib/hnswlib) C++ library for approximate nearest neighbor search. The C++ dependency lives in `third_party/hnswlib/` as a git submodule pinned to `v0.9.0`.
+This is a Go + CGO project providing bindings to the [hnswlib](https://github.com/nmslib/hnswlib) C++ library for approximate nearest neighbor search. The C++ dependency lives in `third_party/hnswlib/` as vendored headers pinned to `v0.9.0`.
 
 ## Build & Test Commands
 
@@ -34,7 +34,7 @@ make clean
 |------|---------|
 | `hnsw.go` | Public Go API — all CGO bindings |
 | `hnsw_wrapper.h` / `.cc` | C bridge between Go and C++ |
-| `third_party/hnswlib/hnswlib/*.h` | Upstream C++ headers (submodule, do NOT edit) |
+| `third_party/hnswlib/hnswlib/*.h` | Upstream C++ headers (vendored, do NOT edit) |
 | `hnsw_test.go` | Unit tests |
 | `hnsw_fuzz_test.go` | Fuzz tests |
 | `hnsw_benchmark_test.go` | Benchmarks |
@@ -53,7 +53,7 @@ make clean
 
 ### Do Not
 
-- **Do NOT edit** files under `third_party/hnswlib/` — they are managed by the upstream submodule.
+- **Do NOT edit** files under `third_party/hnswlib/` — only update them from a pinned upstream release as documented in the vendored README.
 - **Do NOT use `-march=native`** in CI or portable builds — use `make portable`.
 - **Do NOT let C++ exceptions cross the CGO boundary** — catch in C++ wrapper, return error values.
 - **Do NOT add Go dependencies** — this project has zero Go dependencies by design (`go.mod` has no `require` block).
