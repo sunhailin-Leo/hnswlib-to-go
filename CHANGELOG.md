@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v1.1.1] - 2026-12-12
+
 ### Added
 - Mutation testing pipeline via [`go-mutesting`](https://github.com/avito-tech/go-mutesting):
   - New `.go-mutesting.yml` config scoped to every `*.go` source file in the
