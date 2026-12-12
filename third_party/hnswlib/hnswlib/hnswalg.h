@@ -70,8 +70,10 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
     std::mutex deleted_elements_lock;  // lock for deleted_elements
     std::unordered_set<tableint> deleted_elements;  // contains internal ids of deleted elements
 
+
     HierarchicalNSW(SpaceInterface<dist_t> *s) {
     }
+
 
     HierarchicalNSW(
         SpaceInterface<dist_t> *s,
@@ -82,6 +84,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         : allow_replace_deleted_(allow_replace_deleted) {
         loadIndex(location, s, max_elements);
     }
+
 
     HierarchicalNSW(
         SpaceInterface<dist_t> *s,
@@ -140,6 +143,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         revSize_ = 1.0 / mult_;
     }
 
+
     ~HierarchicalNSW() {
         clear();
     }
@@ -157,6 +161,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         visited_list_pool_.reset(nullptr);
     }
 
+
     struct CompareByFirst {
         constexpr bool operator()(std::pair<dist_t, tableint> const& a,
             std::pair<dist_t, tableint> const& b) const noexcept {
@@ -164,9 +169,11 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         }
     };
 
+
     void setEf(size_t ef) {
         ef_ = ef;
     }
+
 
     inline std::mutex& getLabelOpMutex(labeltype label) const {
         // calculate hash
@@ -174,23 +181,28 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         return label_op_locks_[lock_id];
     }
 
+
     inline labeltype getExternalLabel(tableint internal_id) const {
         labeltype return_label;
         memcpy(&return_label, (data_level0_memory_ + internal_id * size_data_per_element_ + label_offset_), sizeof(labeltype));
         return return_label;
     }
 
+
     inline void setExternalLabel(tableint internal_id, labeltype label) const {
         memcpy((data_level0_memory_ + internal_id * size_data_per_element_ + label_offset_), &label, sizeof(labeltype));
     }
+
 
     inline labeltype *getExternalLabeLp(tableint internal_id) const {
         return (labeltype *) (data_level0_memory_ + internal_id * size_data_per_element_ + label_offset_);
     }
 
+
     inline char *getDataByInternalId(tableint internal_id) const {
         return (data_level0_memory_ + internal_id * size_data_per_element_ + offsetData_);
     }
+
 
     int getRandomLevel(double reverse_size) {
         std::uniform_real_distribution<double> distribution(0.0, 1.0);
@@ -291,6 +303,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
 
         return top_candidates;
     }
+
 
     // bare_bone_search means there is no check for deletions and stop condition is ignored in return of extra performance
     template <bool bare_bone_search = true, bool collect_metrics = false>
@@ -426,6 +439,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         return top_candidates;
     }
 
+
     void getNeighborsByHeuristic2(
         std::priority_queue<std::pair<dist_t, tableint>, std::vector<std::pair<dist_t, tableint>>, CompareByFirst> &top_candidates,
         const size_t M) {
@@ -468,21 +482,26 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         }
     }
 
+
     linklistsizeint *get_linklist0(tableint internal_id) const {
         return (linklistsizeint *) (data_level0_memory_ + internal_id * size_data_per_element_ + offsetLevel0_);
     }
+
 
     linklistsizeint *get_linklist0(tableint internal_id, char *data_level0_memory_) const {
         return (linklistsizeint *) (data_level0_memory_ + internal_id * size_data_per_element_ + offsetLevel0_);
     }
 
+
     linklistsizeint *get_linklist(tableint internal_id, int level) const {
         return (linklistsizeint *) (linkLists_[internal_id] + (level - 1) * size_links_per_element_);
     }
 
+
     linklistsizeint *get_linklist_at_level(tableint internal_id, int level) const {
         return level == 0 ? get_linklist0(internal_id) : get_linklist(internal_id, level);
     }
+
 
     tableint mutuallyConnectNewElement(
         const void *data_point,
@@ -610,6 +629,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         return next_closest_entry_point;
     }
 
+
     void resizeIndex(size_t new_max_elements) {
         if (new_max_elements < cur_element_count)
             throw std::runtime_error("Cannot resize, max element is less than the current number of elements");
@@ -690,6 +710,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         }
         output.close();
     }
+
 
     void loadIndex(const std::string &location, SpaceInterface<dist_t> *s, size_t max_elements_i = 0) {
         std::ifstream input(location, std::ios::binary);
@@ -799,6 +820,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         return;
     }
 
+
     template<typename data_t>
     std::vector<data_t> getDataByLabel(labeltype label) const {
         // lock all operations with element by label
@@ -823,6 +845,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         return data;
     }
 
+
     /*
     * Marks an element with the given label deleted, does NOT really change the current graph.
     */
@@ -840,6 +863,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
 
         markDeletedInternal(internalId);
     }
+
 
     /*
     * Uses the last 16 bits of the memory for the linked list size to store the mark,
@@ -859,6 +883,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
             throw std::runtime_error("The requested to delete element is already deleted");
         }
     }
+
 
     /*
     * Removes the deleted mark of the node, does NOT really change the current graph.
@@ -881,6 +906,8 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         unmarkDeletedInternal(internalId);
     }
 
+
+
     /*
     * Remove the deleted mark of the node.
     */
@@ -899,6 +926,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         }
     }
 
+
     /*
     * Checks the first 16 bits of the memory to see if the element is marked deleted.
     */
@@ -907,13 +935,16 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         return *ll_cur & DELETE_MARK;
     }
 
+
     unsigned short int getListCount(linklistsizeint * ptr) const {
         return *((unsigned short int *)ptr);
     }
 
+
     void setListCount(linklistsizeint * ptr, unsigned short int size) const {
         *((unsigned short int*)(ptr))=*((unsigned short int *)&size);
     }
+
 
     /*
     * Adds point. Updates the point if it is already in the index.
@@ -958,6 +989,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
             updatePoint(data_point, internal_id_replaced, 1.0);
         }
     }
+
 
     void updatePoint(const void *dataPoint, tableint internalId, float updateNeighborProbability) {
         // update the feature vector associated with existing point with new vector
@@ -1037,6 +1069,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         repairConnectionsForUpdate(dataPoint, entryPointCopy, internalId, elemLevel, maxLevelCopy);
     }
 
+
     void repairConnectionsForUpdate(
         const void *dataPoint,
         tableint entryPointInternalId,
@@ -1104,6 +1137,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         }
     }
 
+
     std::vector<tableint> getConnectionsWithLock(tableint internalId, int level) {
         std::unique_lock <std::mutex> lock(link_list_locks_[internalId]);
         unsigned int *data = get_linklist_at_level(internalId, level);
@@ -1113,6 +1147,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         memcpy(result.data(), ll, size * sizeof(tableint));
         return result;
     }
+
 
     tableint addPoint(const void *data_point, labeltype label, int level) {
         tableint cur_c = 0;
@@ -1230,6 +1265,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         return cur_c;
     }
 
+
     std::priority_queue<std::pair<dist_t, labeltype >>
     searchKnn(const void *query_data, size_t k, BaseFilterFunctor* isIdAllowed = nullptr) const {
         std::priority_queue<std::pair<dist_t, labeltype >> result;
@@ -1286,6 +1322,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
         return result;
     }
 
+
     std::vector<std::pair<dist_t, labeltype >>
     searchStopConditionClosest(
         const void *query_data,
@@ -1338,6 +1375,7 @@ class HierarchicalNSW : public AlgorithmInterface<dist_t> {
 
         return result;
     }
+
 
     void checkIntegrity() {
         int connections_checked = 0;
